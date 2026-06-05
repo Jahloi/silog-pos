@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111111">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Silog POS">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Silog POS</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-frame">
+    <aside class="sidebar" aria-label="App navigation">
+      <div>
+        <p class="eyebrow">Point of Sale</p>
+        <h1>Silog Meals</h1>
+      </div>
+      <nav class="sidebar-nav">
+        <button class="nav-button active" type="button" data-page-target="pos">POS</button>
+        <button class="nav-button" type="button" data-page-target="sales">Sales Summary</button>
+        <button class="nav-button" type="button" data-page-target="menu">Menu Editor</button>
+      </nav>
+      <div class="sidebar-actions">
+        <button class="icon-button" id="installButton" type="button" title="Install app" hidden>Install</button>
+        <button class="icon-button" id="resetDemoButton" type="button" title="Reset sample data">Reset</button>
+      </div>
+    </aside>
+
+    <main class="app-content">
+      <section class="page active" id="posPage" data-page="pos" aria-label="POS order screen">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Cashier</p>
+            <h2>New Order</h2>
+          </div>
+        </header>
+
+        <div class="layout">
+          <section class="menu-panel" aria-label="Menu">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Menu</p>
+                <h2>Choose Items</h2>
+              </div>
+              <label class="search-box">
+                <span>Search</span>
+                <input id="menuSearch" type="search" placeholder="Item name">
+              </label>
+            </div>
+
+            <div class="category-tabs" id="categoryTabs" aria-label="Categories"></div>
+            <div class="menu-grid" id="menuGrid"></div>
+          </section>
+
+          <aside class="order-panel" aria-label="Current order">
+            <div class="section-head compact">
+              <div>
+                <p class="eyebrow">Current Order</p>
+                <h2 id="orderTitle">Order #1</h2>
+              </div>
+              <button class="text-button" id="clearCartButton" type="button">Clear</button>
+            </div>
+
+            <div class="order-mode" role="group" aria-label="Order type">
+              <button class="mode-button active" type="button" data-order-type="Dine-in">Dine-in</button>
+              <button class="mode-button" type="button" data-order-type="Takeout">Takeout</button>
+            </div>
+
+            <div class="cart-list" id="cartList"></div>
+
+            <div class="checkout-card">
+              <label class="field">
+                <span>Payment</span>
+                <select id="paymentMethod">
+                  <option>Cash</option>
+                  <option>GCash</option>
+                  <option>Bank Transfer</option>
+                  <option>Other</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Amount Received</span>
+                <input id="amountReceived" type="number" min="0" step="1" inputmode="decimal" placeholder="0">
+              </label>
+
+              <dl class="totals">
+                <div>
+                  <dt>Items</dt>
+                  <dd id="itemCount">0</dd>
+                </div>
+                <div>
+                  <dt>Total</dt>
+                  <dd id="orderTotal">P0</dd>
+                </div>
+                <div>
+                  <dt>Change</dt>
+                  <dd id="changeDue">P0</dd>
+                </div>
+              </dl>
+
+              <button class="primary-button" id="checkoutButton" type="button">Complete Sale</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="page" id="salesPage" data-page="sales" aria-label="Sales summary">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Reports</p>
+            <h2>Sales Summary</h2>
+          </div>
+          <button class="text-button" id="exportSalesButton" type="button">Export CSV</button>
+        </header>
+
+        <div class="report-panel">
+          <div class="stats-grid">
+            <article>
+              <span>Gross Sales</span>
+              <strong id="todaySales">P0</strong>
+            </article>
+            <article>
+              <span>Orders</span>
+              <strong id="todayOrders">0</strong>
+            </article>
+            <article>
+              <span>Average</span>
+              <strong id="averageSale">P0</strong>
+            </article>
+          </div>
+          <div class="sales-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Order</th>
+                  <th>Type</th>
+                  <th>Payment</th>
+                  <th>Total</th>
+                </tr>
+              </thead>
+              <tbody id="salesTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="menuPage" data-page="menu" aria-label="Menu editor">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Admin</p>
+            <h2>Menu Editor</h2>
+          </div>
+        </header>
+
+        <div class="admin-panel">
+          <form id="productForm" class="product-form">
+            <input type="hidden" id="productId">
+            <label class="field">
+              <span>Name</span>
+              <input id="productName" required placeholder="Tapsilog">
+            </label>
+            <label class="field">
+              <span>Category</span>
+              <input id="productCategory" required placeholder="Silog Meals">
+            </label>
+            <label class="field">
+              <span>Price</span>
+              <input id="productPrice" required type="number" min="1" step="1" placeholder="80">
+            </label>
+            <div class="form-actions">
+              <button class="primary-button" type="submit">Save Item</button>
+              <button class="text-button" id="cancelEditButton" type="button">Cancel</button>
+            </div>
+          </form>
+          <div class="product-list" id="productList"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog class="receipt-dialog" id="receiptDialog">
+    <div class="receipt" id="receiptContent"></div>
+    <div class="receipt-actions">
+      <button class="text-button" id="closeReceiptButton" type="button">Close</button>
+      <button class="primary-button" id="newOrderButton" type="button">New Order</button>
+    </div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
